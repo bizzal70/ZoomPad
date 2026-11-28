@@ -88,8 +88,12 @@ end
 -- connected is not enough: on the author's PC the game reports two
 -- controllers with none in use (2026-11-08). A touchscreen tap counts as
 -- the mouse, so once a controller has been used the buttons stay for the
--- session rather than vanishing at every tap. Without C_GamePad the answer
--- is yes, so the buttons never vanish for good.
+-- session rather than vanishing at every tap. The game doesn't say at
+-- login or after a /reload, so the input last used on this computer is
+-- remembered (ns.db.lastPad) and the session starts from it: a handheld
+-- keeps its buttons, a desk PC played with the mouse doesn't get them.
+-- Without C_GamePad the answer is yes, so the buttons never vanish for
+-- good.
 ns.controllerUsed = false
 function ns.ControllerInUse()
     if not C_GamePad then return true end
@@ -147,6 +151,8 @@ SlashCmdList.ZOOMPAD = function(msg)
             or "The zoom buttons now appear with or without a controller.")
     elseif command == "lock" then
         ns.db.locked = not ns.db.locked
+        -- Unlocking by hand means "let me move it": no locking again by itself.
+        ns.db.autoLocked = true
     elseif command == "reset" then
         ns.db.point = nil
     elseif command == "in" or command == "out" then
@@ -190,6 +196,11 @@ frame:SetScript("OnEvent", function(self, _, loaded)
     -- Before 0.2.3 the button drew no icon, and many ended up hidden under
     -- another addon's button. Put it back at the start once.
     if not ns.db.placed023 then ns.db.minimapAngle = defaults.minimapAngle; ns.db.placed023 = true end
+    -- Start on the input last used on this computer (a /reload included).
+    if ns.db.lastPad then ns.controllerUsed = true end
+    -- Buttons already moved before 0.4.0 count as placed: they aren't
+    -- locked by surprise, only after the next move.
+    if ns.db.autoLocked == nil then ns.db.autoLocked = false end
     self:UnregisterEvent("ADDON_LOADED")
     ns.CreatePad()
     ns.RefreshPad()
@@ -201,6 +212,7 @@ end)
 local padWatcher = CreateFrame("Frame")
 pcall(padWatcher.RegisterEvent, padWatcher, "GAME_PAD_ACTIVE_CHANGED")
 padWatcher:SetScript("OnEvent", function(_, _, isActive)
+    if ns.db then ns.db.lastPad = isActive and true or false end
     if not isActive or ns.controllerUsed then return end
     ns.controllerUsed = true
     if not ns.db then return end

@@ -116,6 +116,13 @@ local function CreateZoomButton(direction)
         pad:StopMovingOrSizing()
         SavePosition()
         Release(self)
+        -- The first time they're put somewhere, they stay there: a tap that
+        -- slips on a touchscreen shouldn't move them.
+        if not ns.db.autoLocked then
+            ns.db.autoLocked, ns.db.locked = true, true
+            ns.Print("Locked in place, so a slipped tap can't move them. /zoompad lock (or the options) to move them again.")
+            if ns.RefreshOptions then ns.RefreshOptions() end
+        end
     end)
     buttons[#buttons + 1] = button
     return button

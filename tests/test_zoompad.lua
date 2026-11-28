@@ -42,6 +42,8 @@ CAMERA = 15
 Down(plus); plus.__scripts.OnDragStart(plus); Wait(plus, 1); plus.__scripts.OnDragStop(plus); Up(plus)
 check(CAMERA == 15, "dragging a button moves the pad and does not zoom")
 check(ns.db.point and ns.db.point[1] == "CENTER", "the new place is saved")
+check(ns.db.locked and ns.db.autoLocked and PRINTED[#PRINTED]:find("Locked in place", 1, true),
+    "the first placement locks them there, and says how to move them again")
 
 -- locked: a drag does not move, and the press still behaves as a press
 ns.db.locked = true
@@ -205,3 +207,35 @@ do
     check(bound[w] == "PAD2", "and borrowed again once the fight is over")
     w:Hide(); w.__scripts.OnHide(w)
 end
+
+-- 0.4.0: after a /reload on a handheld, the buttons are back straight away;
+-- and unlocking by hand stops the locking by itself.
+do
+    SlashCmdList.ZOOMPAD("lock")
+    check(ns.db.autoLocked and ns.db.locked == false, "/zoompad lock unlocks them")
+    local pad1 = ns.Pad()
+    pad1.StartMoving = function() end
+    local plus1 = select(2, ns.Pad())[1]
+    plus1.__scripts.OnMouseDown(plus1, "LeftButton"); plus1.__scripts.OnDragStart(plus1); plus1.__scripts.OnDragStop(plus1)
+    check(not ns.db.locked, "and after that a move doesn't lock them again")
+
+    -- The /reload: the saved settings say the controller was last used here.
+    Fire("GAME_PAD_ACTIVE_CHANGED", true)
+    check(ZoomPadDB.lastPad == true, "the last input used is remembered")
+    ZoomPadDB.onlyController = true
+    for _, f in ipairs(Frames()) do f.__events = {} end
+    local saved = ZoomPadDB
+    local ns2 = LoadAddon(ADDON_DIR, "ZoomPad")
+    ZoomPadDB = saved
+    C_GamePad = {}
+    Fire("ADDON_LOADED", "ZoomPad")
+    check(ns2.controllerUsed and ns2.Pad():IsShown(), "after a /reload with the controller last used, the buttons show at once")
+    Fire("GAME_PAD_ACTIVE_CHANGED", false)
+    check(ZoomPadDB.lastPad == false and ns2.Pad():IsShown(), "a tap afterwards doesn't hide them this session")
+    for _, f in ipairs(Frames()) do f.__events = {} end
+    local ns3 = LoadAddon(ADDON_DIR, "ZoomPad")
+    ZoomPadDB = saved
+    Fire("ADDON_LOADED", "ZoomPad")
+    check(not ns3.controllerUsed and not ns3.Pad():IsShown(), "but with the mouse last used, they wait for a controller")
+end
+

@@ -9,7 +9,8 @@ Forever's controller mode zooms only while you hold both bumpers and push the ri
 - **Tap** + to zoom in one step, or - to zoom out one step.
 - **Hold** either one to keep zooming until you lift your finger.
 - They only show once you **use a controller** (press a button or move a stick; a Steam Deck's own controls count), so they stay out of the way when you play with mouse and keyboard, even with a controller plugged in; so does the minimap button. Once shown they stay until you log out, so tapping the screen does not hide them. Turn that off in the options or with `/zoompad always`.
-- **Drag** either button to move the pair somewhere else. Lock them once they are where you want them, so a drag can never move them by accident.
+- **Drag** either button to move the pair somewhere else. The first time you place them they lock there, so a slipped tap can never move them; `/zoompad lock` (or the options) unlocks them.
+- With a controller, the buttons appear once you use it, and stay after a `/reload` or logging back in on the same computer.
 
 ## Options
 
@@ -19,7 +20,7 @@ Click the spyglass button on the minimap to hide or show the zoom buttons; right
 |---|---|
 | Show or hide the zoom buttons | `/zoompad show`, `hide`, `toggle` |
 | Only once you use a controller (on by default) | `/zoompad always` |
-| Lock them in place | `/zoompad lock` |
+| Lock or unlock them in place | `/zoompad lock` |
 | Show or hide the minimap button | `/zoompad button` |
 | Button size: small, medium or large | in the options |
 | How far each tap zooms: small, medium or large | in the options |

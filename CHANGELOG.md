@@ -1,5 +1,10 @@
 # ZoomPad
 
+## 0.4.0
+
+- **The buttons stay after a /reload** (and when you log back in) on a handheld: ZoomPad remembers that the controller was the last thing used on this computer, instead of waiting for the next controller press. A PC last played with the mouse still keeps them hidden until a controller is used.
+- **Locked after you place them:** the first time you drag the buttons somewhere, they lock there, so a tap that slips on the touchscreen can't move them. `/zoompad lock` or the options unlock them; after that they stay as you set them.
+
 ## 0.3.4
 
 - **Controller:** when a fight starts, B goes straight back to its usual job, even with a ZoomPad window open (it used to stay on closing the window until the fight ended). It closes the window again once the fight is over.
