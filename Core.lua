@@ -183,7 +183,9 @@ local frame = CreateFrame("Frame")
 frame:RegisterEvent("ADDON_LOADED")
 frame:SetScript("OnEvent", function(self, _, loaded)
     if loaded ~= addonName then return end
+    local newInstall = ZoomPadDB == nil
     ZoomPadDB = ZoomPadDB or {}
+    if ZoomPadDB.welcomed == nil then ZoomPadDB.welcomed = not newInstall end
     for key, value in pairs(defaults) do
         if ZoomPadDB[key] == nil then
             ZoomPadDB[key] = value
@@ -206,6 +208,19 @@ frame:SetScript("OnEvent", function(self, _, loaded)
     ns.RefreshPad()
     ns.UpdateMinimapButton()
 end)
+
+-- Once, for a new install: where the buttons are and where to change them.
+function ns.Welcome()
+    if not ns.db or ns.db.welcomed then return false end
+    ns.db.welcomed = true
+    ns.Print("Big + and - buttons that zoom the camera appear on the right of the screen once you use a controller (/zoompad always shows them without one). Type /zoompad for options.")
+    return true
+end
+do
+    local login = CreateFrame("Frame")
+    login:RegisterEvent("PLAYER_LOGIN")
+    login:SetScript("OnEvent", function() pcall(ns.Welcome) end)
+end
 
 -- The first controller button or stick used: show the buttons for the rest
 -- of the session.

@@ -239,3 +239,16 @@ do
     check(not ns3.controllerUsed and not ns3.Pad():IsShown(), "but with the mouse last used, they wait for a controller")
 end
 
+-- 0.4.1: a welcome line, once, for a new install only.
+do
+    for _, f in ipairs(Frames()) do f.__events = {} end
+    ZoomPadDB = nil
+    local fresh = LoadAddon(ADDON_DIR, "ZoomPad")
+    Fire("ADDON_LOADED", "ZoomPad")
+    check(fresh.Welcome() and PRINTED[#PRINTED]:find("zoom the camera", 1, true) and not fresh.Welcome(), "a new install gets one welcome line")
+    for _, f in ipairs(Frames()) do f.__events = {} end
+    ZoomPadDB = { shown = true }
+    local old = LoadAddon(ADDON_DIR, "ZoomPad")
+    Fire("ADDON_LOADED", "ZoomPad")
+    check(not old.Welcome(), "an existing install doesn't")
+end

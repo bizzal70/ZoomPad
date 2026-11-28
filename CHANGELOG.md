@@ -1,5 +1,9 @@
 # ZoomPad
 
+## 0.4.1
+
+- A one-time welcome line for new installs says where the zoom buttons appear and how to change them.
+
 ## 0.4.0
 
 - **The buttons stay after a /reload** (and when you log back in) on a handheld: ZoomPad remembers that the controller was the last thing used on this computer, instead of waiting for the next controller press. A PC last played with the mouse still keeps them hidden until a controller is used.
