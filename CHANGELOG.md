@@ -1,5 +1,9 @@
 # ZoomPad
 
+## 0.5.0
+
+- **Found a bug? Copy it:** when ZoomPad hits a Lua error it now notes it (the last 25, repeats counted rather than repeated) and says so in chat once. `/zoompad errors` lists them, `/zoompad errors copy` opens them ready to copy into a comment on CurseForge or an issue on GitHub, and `/zoompad errors clear` empties the log. The game's own error handling is unchanged.
+
 ## 0.4.1
 
 - A one-time welcome line for new installs says where the zoom buttons appear and how to change them.

@@ -2,12 +2,13 @@
 ## Title: ZoomPad
 ## Notes: Big + and - buttons on screen that zoom the camera in and out. Made for the Steam Deck's touchscreen. Type /zoompad.
 ## Author: bizzal70
-## Version: 0.4.1
+## Version: 0.5.0
 ## X-Curse-Project-ID: 1792223
 ## SavedVariables: ZoomPadDB
 ## IconTexture: Interface\Icons\INV_Misc_Spyglass_03
 ## AddonCompartmentFunc: ZoomPad_OnAddonCompartmentClick
 
+ErrorLog.lua
 PadClose.lua
 Core.lua
 Pad.lua

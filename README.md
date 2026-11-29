@@ -36,6 +36,10 @@ Click the spyglass button on the minimap to hide or show the zoom buttons; right
 
 With a game controller, the **B** button closes the ZoomPad options, like the X and Escape do. While a window is open, B closes it; once it is closed, B goes back to whatever you have it set to. When a fight starts, B goes straight back to its usual job, even with the window open.
 
+## Found a bug?
+
+If something goes wrong, ZoomPad notes the Lua error and says so in chat once. Type `/zoompad errors` to see what it noted, or `/zoompad errors copy` to open it ready to copy (Ctrl+C), then paste it into a comment on the addon's CurseForge page or an [issue on GitHub](https://github.com/bizzal70/ZoomPad/issues). Read it first: it can name items or characters. `/zoompad errors clear` empties the log.
+
 ## More from this author
 
 Other small addons for World of Warcraft: Forever, all free:
