@@ -219,7 +219,7 @@ end
 do
     local login = CreateFrame("Frame")
     login:RegisterEvent("PLAYER_LOGIN")
-    login:SetScript("OnEvent", function() pcall(ns.Welcome) end)
+    login:SetScript("OnEvent", function() ns.Try("Welcome", ns.Welcome) end)
 end
 
 -- The first controller button or stick used: show the buttons for the rest
