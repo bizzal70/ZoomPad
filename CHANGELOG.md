@@ -1,5 +1,9 @@
 # ZoomPad
 
+## 0.6.1
+
+- **Errors from other addons cost less:** when another addon fails over and over, this one no longer reads the whole error trace each time to check whether it was to blame.
+
 ## 0.6.0
 
 - **The controller's D-pad moves through the window:** A presses, B closes, and the cursor goes where you look: Up and Down keep to the same column, Left and Right to the same row, and back the way you came returns you.
