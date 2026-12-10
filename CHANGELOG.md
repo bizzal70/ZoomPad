@@ -1,5 +1,9 @@
 # ZoomPad
 
+## 0.6.3
+
+- **Tapping + or - no longer hides the buttons at your next login.** A screen tap counts as the mouse, and ZoomPad took it as "no controller here". It now remembers when you last used a controller, and only after a week without one do the buttons wait for a controller again.
+
 ## 0.6.2
 
 - **The controller cursor does less in the background:** it only looks the window over while a controller is in use, and once a second (not four times) while it stays on one button.

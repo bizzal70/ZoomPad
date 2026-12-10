@@ -221,7 +221,7 @@ do
 
     -- The /reload: the saved settings say the controller was last used here.
     Fire("GAME_PAD_ACTIVE_CHANGED", true)
-    check(ZoomPadDB.lastPad == true, "the last input used is remembered")
+    check(type(ZoomPadDB.lastPadAt) == "number", "when the controller was last used is remembered")
     ZoomPadDB.onlyController = true
     for _, f in ipairs(Frames()) do f.__events = {} end
     local saved = ZoomPadDB
@@ -231,12 +231,18 @@ do
     Fire("ADDON_LOADED", "ZoomPad")
     check(ns2.controllerUsed and ns2.Pad():IsShown(), "after a /reload with the controller last used, the buttons show at once")
     Fire("GAME_PAD_ACTIVE_CHANGED", false)
-    check(ZoomPadDB.lastPad == false and ns2.Pad():IsShown(), "a tap afterwards doesn't hide them this session")
+    check(ns2.Pad():IsShown(), "a tap afterwards doesn't hide them this session")
     for _, f in ipairs(Frames()) do f.__events = {} end
     local ns3 = LoadAddon(ADDON_DIR, "ZoomPad")
     ZoomPadDB = saved
     Fire("ADDON_LOADED", "ZoomPad")
-    check(not ns3.controllerUsed and not ns3.Pad():IsShown(), "but with the mouse last used, they wait for a controller")
+    check(ns3.controllerUsed and ns3.Pad():IsShown(), "nor at the next login: a tap on + or - is not giving up the controller")
+    ZoomPadDB.lastPadAt = time() - 8 * 86400
+    for _, f in ipairs(Frames()) do f.__events = {} end
+    local ns4 = LoadAddon(ADDON_DIR, "ZoomPad")
+    ZoomPadDB = saved
+    Fire("ADDON_LOADED", "ZoomPad")
+    check(not ns4.controllerUsed and not ns4.Pad():IsShown(), "but after a week with no controller, they wait for one")
 end
 
 -- 0.4.1: a welcome line, once, for a new install only.
