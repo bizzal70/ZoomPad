@@ -42,7 +42,7 @@ local defaults = {
 }
 
 function ns.Print(msg)
-    print("|cff7fc8ffZoomPad|r: " .. tostring(msg))
+    print("|cffd9a066ZoomPad|r: " .. tostring(msg))
 end
 
 local function Find(list, key)

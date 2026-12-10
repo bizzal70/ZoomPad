@@ -1,5 +1,13 @@
 # ZoomPad
 
+## 0.7.1
+
+- Chat lines now start with the suite's gold-brown name colour, the same as the rest of Bizzal's Forever addons. (it was blue).
+- With a controller, B closes the loot window again while one of ZoomPad's windows is open (it used to close ZoomPad's window and leave the loot up).
+- **The addon list's description names the Legion Go too:** made for handheld touchscreens like the Legion Go or Steam Deck (README too).
+- Under the hood: the shared controller files (PadClose.lua, DPad.lua) are now the same in every addon of the suite.
+- Under the hood: when something inside the addon goes wrong, the error log keeps every answer the code was giving back (a function returning a gap, like 1, nil, 3, lost the 3).
+
 ## 0.7.0
 
 - **ZoomPad is in the game's Options > AddOns,** with a button that opens its options.
