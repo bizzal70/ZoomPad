@@ -111,6 +111,21 @@ function ns.PadVisible()
     return ns.db.shown and (not ns.db.onlyController or ns.ControllerInUse()) and true or false
 end
 
+-- One line for the options window: whether the buttons are on screen, and
+-- if not, why not and which row brings them back.
+function ns.PadStatus()
+    if not ns.db.shown then
+        return "|cffff8080Hidden.|r Tick \"Show the zoom buttons\" to bring them back."
+    end
+    if not ns.PadVisible() then
+        return "|cffffd100Hidden until you use a controller.|r Untick \"Only once I use a controller\" to show them now."
+    end
+    if ns.db.locked then
+        return "|cff80ff80On screen,|r locked in place. Untick \"Lock them in place\" to move them."
+    end
+    return "|cff80ff80On screen.|r Drag either button to move them."
+end
+
 -- Shows or hides the zoom buttons, from the minimap button, the options or
 -- a slash command, and keeps everything that shows the state in step.
 function ns.SetPadShown(shown)
@@ -241,4 +256,6 @@ padWatcher:SetScript("OnEvent", function(_, _, isActive)
     if not ns.db then return end
     ns.RefreshPad()
     ns.UpdateMinimapButton()
+    -- The options window's status line stops saying "until you use a controller".
+    if ns.RefreshOptions then ns.RefreshOptions() end
 end)

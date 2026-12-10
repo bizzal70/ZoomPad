@@ -1,5 +1,12 @@
 # ZoomPad
 
+## 0.7.0
+
+- **ZoomPad is in the game's Options > AddOns,** with a button that opens its options.
+- **The options say why the buttons aren't on screen:** a line at the top reads, for example, "Hidden until you use a controller. Untick "Only once I use a controller" to show them now."
+- **Unlocking from the options now works like `/zoompad lock`:** the next drag no longer locks the buttons again by itself.
+- The options window remembers where you put it, and its hint at the bottom is easier to read.
+
 ## 0.6.3
 
 - **Tapping + or - no longer hides the buttons at your next login.** A screen tap counts as the mouse, and ZoomPad took it as "no controller here". It now remembers when you last used a controller, and only after a week without one do the buttons wait for a controller again.

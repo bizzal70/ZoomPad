@@ -258,3 +258,70 @@ do
     Fire("ADDON_LOADED", "ZoomPad")
     check(not old.Welcome(), "an existing install doesn't")
 end
+
+-- 0.7.0: an Options > AddOns page, a status line that says why the buttons
+-- are hidden, the lock row acting like /zoompad lock, a remembered place.
+do
+    for _, f in ipairs(Frames()) do f.__events = {} end
+    local categories, attributes = {}, {}
+    Settings = {
+        RegisterCanvasLayoutCategory = function(panel, name) return { panel = panel, name = name } end,
+        RegisterAddOnCategory = function(category) categories[#categories + 1] = category end,
+    }
+    SettingsPanel = { CloseButton = {} }
+    local realCreateFrame = CreateFrame
+    CreateFrame = function(kind, name, parent, template)
+        local f = realCreateFrame(kind, name, parent, template)
+        if template and template:find("SecureActionButtonTemplate", 1, true) then
+            f.SetAttribute = function(_, key, value) attributes[key] = value end
+        end
+        return f
+    end
+    ZoomPadDB = { shown = true, onlyController = true, welcomed = true }
+    C_GamePad = {}
+    local first = #Frames()
+    local ns5 = LoadAddon(ADDON_DIR, "ZoomPad")
+    CreateFrame = realCreateFrame
+    Fire("ADDON_LOADED", "ZoomPad")
+    check(#categories == 1 and categories[1].name == "ZoomPad", "ZoomPad has a page in Options > AddOns")
+    check(attributes.type == "click" and attributes.clickbutton == SettingsPanel.CloseButton,
+        "its button closes the game's Settings with a secure click on the game's own Close (never HideUIPanel)")
+    ns5.settingsButton.__scripts.PostClick(ns5.settingsButton, "LeftButton", false)
+    check(ZoomPadOptions:IsShown(), "and then opens ZoomPad's options")
+    NOW = NOW + 0.1
+    ns5.settingsButton.__scripts.PostClick(ns5.settingsButton, "LeftButton", true)
+    check(ZoomPadOptions:IsShown(), "the down and up of one press open it once, not open and close")
+
+    local status = ZoomPadOptions.status
+    check(not ns5.Pad():IsShown() and status:GetText():find("Hidden until you use a controller", 1, true)
+        and status:GetText():find("Only once I use a controller", 1, true),
+        "while they wait for a controller, the options say so and which row shows them now")
+    Fire("GAME_PAD_ACTIVE_CHANGED", true)
+    check(ns5.Pad():IsShown() and status:GetText():find("On screen", 1, true), "once a controller is used, the line says they're on screen")
+    ns5.db.shown = false; ns5.RefreshOptions()
+    check(status:GetText():find("Show the zoom buttons", 1, true), "switched off, it names the row that brings them back")
+    ns5.db.shown = true
+
+    local rows = {}
+    for index = first + 1, #Frames() do
+        local f = Frames()[index]
+        if rawget(f, "Refresh") and f.__scripts.OnClick then rows[#rows + 1] = f end
+    end
+    check(#rows == 7, "still seven controls")
+    ns5.db.locked, ns5.db.autoLocked = true, false
+    rows[3].__scripts.OnClick(rows[3])
+    check(not ns5.db.locked and ns5.db.autoLocked, "unlocking from the options works like /zoompad lock: the next drag doesn't lock them again")
+    check(status:GetText():find("Drag either button", 1, true), "and the line says they can be dragged")
+
+    ZoomPadOptions.__scripts.OnDragStop(ZoomPadOptions)
+    check(type(ns5.db.optionsPoint) == "table" and ns5.db.optionsPoint[1] == "CENTER", "moving the options window saves where it is")
+    ZoomPadDB.optionsPoint = { "TOPLEFT", "TOPLEFT", 50, -60 }
+    for _, f in ipairs(Frames()) do f.__events = {} end
+    local saved = ZoomPadDB
+    local ns6 = LoadAddon(ADDON_DIR, "ZoomPad")
+    ZoomPadDB = saved
+    Fire("ADDON_LOADED", "ZoomPad")
+    ns6.ToggleOptions()
+    check(ZoomPadOptions.__point[1] == "TOPLEFT" and ZoomPadOptions.__point[4] == 50, "and it opens there next time")
+    Settings, SettingsPanel = nil, nil
+end

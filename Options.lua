@@ -1,5 +1,28 @@
 local addonName, ns = ...
 
+-- A button on the game's Settings page that closes the Settings window and
+-- then does `after`. It presses the Settings window's own Close button as a
+-- secure click, so the close is the player's own, as if they had pressed it.
+-- Closing it from addon code (HideUIPanel) can leave the controller stuck.
+local function CloseSettingsThen(button, after)
+    button:RegisterForClicks("AnyUp", "AnyDown")
+    local function Arm()
+        if InCombatLockdown and InCombatLockdown() then return end
+        local close = SettingsPanel and SettingsPanel.CloseButton
+        button:SetAttribute("type", close and "click" or nil)
+        button:SetAttribute("clickbutton", close)
+    end
+    Arm()
+    button:HookScript("OnShow", Arm)
+    local last = -1
+    button:SetScript("PostClick", function(...)
+        local now = GetTime and GetTime() or 0
+        if now - last < 0.3 then return end
+        last = now
+        after(...)
+    end)
+end
+
 -- A small options window, drawn from plain colours so it needs no texture
 -- files. Everything here can also be set with /zoompad.
 
@@ -76,8 +99,14 @@ end
 
 local function CreateWindow()
     window = CreateFrame("Frame", addonName .. "Options", UIParent)
-    window:SetSize(328, 302)
-    window:SetPoint("CENTER")
+    window:SetSize(328, 338)
+    -- Where you last put it, or the middle.
+    local saved = ns.db.optionsPoint
+    if type(saved) == "table" and saved[1] then
+        window:SetPoint(saved[1], UIParent, saved[2], saved[3], saved[4])
+    else
+        window:SetPoint("CENTER")
+    end
     window:SetFrameStrata("HIGH")
     window:SetToplevel(true)
     window:EnableMouse(true)
@@ -85,7 +114,11 @@ local function CreateWindow()
     window:SetClampedToScreen(true)
     window:RegisterForDrag("LeftButton")
     window:SetScript("OnDragStart", window.StartMoving)
-    window:SetScript("OnDragStop", window.StopMovingOrSizing)
+    window:SetScript("OnDragStop", function(self)
+        self:StopMovingOrSizing()
+        local point, _, relativePoint, x, y = self:GetPoint()
+        ns.db.optionsPoint = { point, relativePoint, x, y }
+    end)
     window:Hide()
     Fill(window, 0.05, 0.05, 0.06, 0.97)
     Outline(window, 0.55)
@@ -108,38 +141,54 @@ local function CreateWindow()
     closeLabel:SetText("x")
     close:SetScript("OnClick", function() window:Hide() end)
 
-    CreateRow(window, -46, true,
+    -- Whether the buttons are on screen and, if not, why not and what
+    -- brings them back: "Show the zoom buttons" ticked while they wait for
+    -- a controller looked broken.
+    local status = window:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
+    status:SetPoint("TOPLEFT", 16, -44)
+    status:SetWidth(296)
+    status:SetJustifyH("LEFT")
+    window.status = status
+    controls[#controls + 1] = { Refresh = function() status:SetText(ns.PadStatus()) end }
+
+    CreateRow(window, -82, true,
         function() return "Show the zoom buttons" end,
         function() return ns.db.shown end,
         function() ns.db.shown = not ns.db.shown end)
-    CreateRow(window, -74, true,
+    CreateRow(window, -110, true,
         function() return "Only once I use a controller" end,
         function() return ns.db.onlyController end,
         function() ns.db.onlyController = not ns.db.onlyController end)
-    CreateRow(window, -102, true,
+    CreateRow(window, -138, true,
         function() return "Lock them in place" end,
         function() return ns.db.locked end,
-        function() ns.db.locked = not ns.db.locked end)
-    CreateRow(window, -130, true,
+        function()
+            ns.db.locked = not ns.db.locked
+            -- As /zoompad lock: unlocking by hand means "let me move them",
+            -- so the next drag doesn't lock them again by itself.
+            ns.db.autoLocked = true
+        end)
+    CreateRow(window, -166, true,
         function() return "Show the minimap button" end,
         function() return ns.db.minimapButton end,
         function() ns.db.minimapButton = not ns.db.minimapButton end)
     -- Each of these steps to the next choice.
-    CreateRow(window, -166, false,
+    CreateRow(window, -202, false,
         function() return "Button size: " .. ns.Size().label end,
         nil,
         function() ns.db.size = ns.NextKey(ns.SIZES, ns.db.size) end)
-    CreateRow(window, -198, false,
+    CreateRow(window, -234, false,
         function() return "Zoom per tap: " .. ns.Step().label end,
         nil,
         function() ns.db.step = ns.NextKey(ns.STEPS, ns.db.step) end)
-    CreateRow(window, -230, false,
+    CreateRow(window, -266, false,
         function() return "Put the buttons back where they started" end,
         nil,
         function() ns.db.point = nil end)
 
-    local hint = window:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
-    hint:SetPoint("TOPLEFT", 16, -262)
+    -- Readable on a handheld: the grey small font was too faint there.
+    local hint = window:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+    hint:SetPoint("TOPLEFT", 16, -298)
     hint:SetWidth(296)
     hint:SetJustifyH("LEFT")
     hint:SetText("Tap + or - to zoom one step; hold to keep zooming. While unlocked, drag either button to move them.")
@@ -160,3 +209,31 @@ function ns.ToggleOptions()
         window:Show()
     end
 end
+
+-- Listed in the game's own Options > AddOns, with a button that opens this
+-- window: that's where many players look first.
+local function RegisterSettings()
+    if not (Settings and Settings.RegisterCanvasLayoutCategory and Settings.RegisterAddOnCategory) then return end
+    local panel = CreateFrame("Frame")
+    local title = panel:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge")
+    title:SetPoint("TOPLEFT", 16, -16)
+    title:SetText("ZoomPad")
+    local text = panel:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
+    text:SetPoint("TOPLEFT", title, "BOTTOMLEFT", 0, -8)
+    text:SetWidth(520)
+    text:SetJustifyH("LEFT")
+    text:SetText("Big + and - buttons on screen that zoom the camera in and out, for a handheld's touchscreen. They appear once you use a controller.")
+    local open = CreateFrame("Button", nil, panel, "UIPanelButtonTemplate,SecureActionButtonTemplate")
+    open:SetSize(220, 26)
+    -- A secure button can't be anchored to a line of text (the game refuses
+    -- and the page is never listed): to the page, just below the text.
+    open:SetPoint("TOPLEFT", text:GetParent(), "TOPLEFT", 16, -58 - math.max(15, text.GetStringHeight and tonumber((text:GetStringHeight())) or 30))
+    open:SetText("Open ZoomPad's options")
+    CloseSettingsThen(open, function()
+        ns.ToggleOptions()
+    end)
+    ns.settingsButton = open
+    local category = Settings.RegisterCanvasLayoutCategory(panel, "ZoomPad")
+    Settings.RegisterAddOnCategory(category)
+end
+ns.Try("RegisterSettings", RegisterSettings)
