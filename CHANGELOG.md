@@ -1,5 +1,9 @@
 # ZoomPad
 
+## 0.7.2
+
+- The minimap button's tooltip goes away when you right-click for the options, so it no longer covers them.
+
 ## 0.7.1
 
 - Chat lines now start with the suite's gold-brown name colour, the same as the rest of Bizzal's Forever addons. (it was blue).

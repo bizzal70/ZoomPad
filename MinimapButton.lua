@@ -70,6 +70,7 @@ button:SetScript("OnDragStop", function(self) self:SetScript("OnUpdate", nil) en
 button:SetScript("OnHide", function(self) self:SetScript("OnUpdate", nil) end)
 button:SetScript("OnClick", function(self, mouseButton)
     if mouseButton == "RightButton" then
+        GameTooltip:Hide()   -- it would stay up over the window
         ns.ToggleOptions()
     else
         ns.SetPadShown(not ns.db.shown)
