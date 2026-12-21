@@ -1,5 +1,9 @@
 # ZoomPad
 
+## 0.7.3
+
+- **B, A, X and Y no longer stop working after you close a window by touching the screen.** Back on the controller, the closed window still held them.
+
 ## 0.7.2
 
 - The minimap button's tooltip goes away when you right-click for the options, so it no longer covers them.
