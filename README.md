@@ -34,6 +34,8 @@ Click the spyglass button on the minimap to hide or show the zoom buttons; right
 
 ## Controller
 
+With the game's controller menus on, a line under the window says what each button does right now, with pictures that match your controller (Xbox, PlayStation or Nintendo).
+
 With a game controller, the **B** button closes the ZoomPad options, like the X and Escape do. While a window is open, B closes it; once it is closed, B goes back to whatever you have it set to. When a fight starts, B goes straight back to its usual job, even with the window open.
 
 ## Found a bug?
