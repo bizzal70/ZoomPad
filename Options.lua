@@ -120,7 +120,7 @@ local function CreateWindow()
         ns.db.optionsPoint = { point, relativePoint, x, y }
     end)
     window:Hide()
-    Fill(window, 0.05, 0.05, 0.06, 0.97)
+    Fill(window, 0.05, 0.05, 0.06, 1)
     Outline(window, 0.55)
     -- Lets Escape close the window.
     tinsert(UISpecialFrames, addonName .. "Options")
@@ -140,6 +140,9 @@ local function CreateWindow()
     closeLabel:SetPoint("CENTER")
     closeLabel:SetText("x")
     close:SetScript("OnClick", function() window:Hide() end)
+    window.how = ns.HowToButton(window, "How to use", 92, 24)
+    window.how:SetPoint("RIGHT", close, "LEFT", -4, 0)
+    window.how:SetScript("OnClick", function() ns.ShowHowTo(window) end)
 
     -- Whether the buttons are on screen and, if not, why not and what
     -- brings them back: "Show the zoom buttons" ticked while they wait for
@@ -200,11 +203,43 @@ function ns.RefreshOptions()
     end
 end
 
+function ns.OptionsShown()
+    return window ~= nil and window:IsShown() and true or false
+end
+
+-- The steps "How to use" shows (HowTo.lua): they follow the settings, and
+-- whether a controller is used.
+ns.HOWTO = {
+    title = "How to use ZoomPad",
+    back = "To open ZoomPad's options: the game's Options > AddOns > ZoomPad, or type /zoompad. How to use is at the top.",
+    steps = function()
+        local steps, db, pad = {}, ns.db, ns.PadHints.PadUI()
+        local function Step(icon, head, text)
+            steps[#steps + 1] = { icon = "Interface\\Icons\\" .. icon, head = head, text = text }
+        end
+        Step("INV_Misc_Spyglass_02", "Tap + or -",
+            "The camera zooms in or out one step. Hold the button to keep zooming.")
+        if not db.shown then
+            Step("INV_Misc_QuestionMark", "Can't see the buttons?",
+                "They're hidden now. Tick Show the zoom buttons in ZoomPad's options.")
+        elseif db.onlyController then
+            Step("INV_Misc_QuestionMark", "Can't see the buttons?",
+                "They show once you use a controller. To always have them, untick Only once I use a controller.")
+        end
+        Step("INV_Misc_Map_01", "Put them where you like", db.locked
+            and "Untick Lock them in place in ZoomPad's options. Then drag either button: both move."
+            or "Drag either button: both move." .. (db.autoLocked and "" or " They lock there, so a tap can't move them."))
+        Step("INV_Misc_Gear_01", "Too small, or too slow?",
+            "Change Button size and Zoom per tap in ZoomPad's options.")
+        return steps
+    end,
+}
+
 function ns.ToggleOptions()
     if not window then CreateWindow() end
     if window:IsShown() then
         window:Hide()
-    else
+    elseif not ns.HowToFirst(window) then
         ns.RefreshOptions()
         window:Show()
     end

@@ -153,6 +153,9 @@ SlashCmdList.ZOOMPAD = function(msg)
     if command == "" or command == "options" then
         ns.ToggleOptions()
         return
+    elseif command == "how" or command == "howto" then
+        ns.ShowHowTo(ns.OptionsShown() and ZoomPadOptions or nil)
+        return
     elseif command == "show" then
         ns.db.shown = true
     elseif command == "hide" then
@@ -212,6 +215,7 @@ frame:SetScript("OnEvent", function(self, _, loaded)
         end
     end
     ns.db = ZoomPadDB
+    if newInstall then ns.db.howToDue = true end    -- "How to use", once (HowTo.lua)
     -- 0.2.0 started the button at 3.6, on top of GatherLog's. If it was never
     -- dragged, move it to the new starting place.
     if ns.db.minimapAngle == 3.6 then ns.db.minimapAngle = defaults.minimapAngle end

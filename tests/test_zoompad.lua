@@ -79,6 +79,30 @@ C_GamePad = nil
 ns.RefreshPad(); ns.UpdateMinimapButton()
 
 -- size and step choices
+-- "How to use": first, once, for a new player (HowTo.lua).
+do
+    local page
+    local function Heads() local all = {} for _, s in ipairs(page.steps) do local t = s.head:GetText() if t and t ~= "" then all[#all + 1] = t end end return table.concat(all, " / ") end
+    local function Text(at) return page.steps[at].text:GetText() end
+    local function Close() page:Hide(); page.__scripts.OnHide(page) end      -- the game says so when a window closes
+    local function Pad(on, run) local old = ns.PadHints.PadUI; ns.PadHints.PadUI = function() return on end; run(); ns.PadHints.PadUI = old end
+    check(ns.db.howToDue == true, "how to use: due for a new install")
+    Pad(false, function() SlashCmdList.ZOOMPAD("") end)
+    page = ns.howToPage
+    check(page and page:IsShown() and not ns.OptionsShown() and not ns.db.howToDue, "how to use: first, before the options")
+    check(Heads() == "Tap + or - / Can't see the buttons? / Put them where you like / Too small, or too slow?", "how to use: its steps: " .. Heads())
+    Close()
+    check(ZoomPadOptions:IsShown(), "how to use: Got it goes on to the options")
+    local how = ZoomPadOptions.how
+    local function Press() how.__scripts.OnClick(how) end
+    ns.db.locked, ns.db.onlyController = true, false
+    Press()
+    check(Heads() == "Tap + or - / Put them where you like / Too small, or too slow?" and Text(2):find("^Untick Lock"), "how to use: follows the settings")
+    ns.db.locked, ns.db.onlyController = false, true
+    Close()
+    SlashCmdList.ZOOMPAD("")
+    check(not ns.OptionsShown() and not page:IsShown(), "how to use: closed, both")
+end
 SlashCmdList.ZOOMPAD("")
 check(ZoomPadOptions:IsShown(), "/zoompad opens the options")
 local rows = {}
@@ -110,9 +134,9 @@ local desaturated
 mb.icon.SetDesaturated = function(_, v) desaturated = v end
 check(mb:IsShown() and ns.db.minimapAngle == -1.9, "the minimap button is shown on the rim, below-left")
 mb.__scripts.OnClick(mb, "LeftButton")
-check(not ns.db.shown and not pad:IsShown() and desaturated == true, "clicking it hides the zoom buttons and greys its icon")
+check(not ns.db.shown and not pad:IsShown() and desaturated == true, "clicking it hides the zoom buttons and grays its icon")
 mb.__scripts.OnClick(mb, "LeftButton")
-check(ns.db.shown and pad:IsShown() and desaturated == false, "clicking again brings them back in colour")
+check(ns.db.shown and pad:IsShown() and desaturated == false, "clicking again brings them back in color")
 mb.__scripts.OnClick(mb, "RightButton")
 check(ZoomPadOptions:IsShown() and ns.db.shown, "right-click opens the options and leaves the zoom buttons alone")
 mb.__scripts.OnClick(mb, "RightButton")
@@ -128,7 +152,7 @@ check(mb.__scripts.OnUpdate == nil, "once the mouse button is up it stops follow
 MOUSE_DOWN = true
 SlashCmdList.ZOOMPAD("button"); check(not mb:IsShown(), "/zoompad button hides the minimap button")
 SlashCmdList.ZOOMPAD("button"); check(mb:IsShown(), "and brings it back")
-SlashCmdList.ZOOMPAD("hide"); check(desaturated == true, "hiding the zoom buttons any other way greys the icon too")
+SlashCmdList.ZOOMPAD("hide"); check(desaturated == true, "hiding the zoom buttons any other way grays the icon too")
 SlashCmdList.ZOOMPAD("show")
 
 -- slash commands

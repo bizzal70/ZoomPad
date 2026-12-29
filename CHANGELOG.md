@@ -1,5 +1,12 @@
 # ZoomPad
 
+## 0.9.0
+
+- **New: How to use.** One short page with pictures: zooming, when the buttons show, moving them, and changing their size. New players see it once, the first time they open the options. Everyone can open it with **How to use** at the top of the options, or `/zoompad how`.
+- The options window is solid now, so nothing shows through from behind.
+- **Your controller's own button names everywhere:** PlayStation and Nintendo controllers get their own button names in ZoomPad's texts.
+- New file: needs a full restart of the game (not just /reload).
+
 ## 0.8.0
 
 - **With a controller, a line under the window says what each button does right now,** and changes as you move. The pictures match your controller: Cross and Circle on PlayStation, A and B on Xbox, Nintendo's own letters. They only show while the game's controller cursor is on the window.
@@ -15,7 +22,7 @@
 
 ## 0.7.1
 
-- Chat lines now start with the suite's gold-brown name colour, the same as the rest of Bizzal's Forever addons. (it was blue).
+- Chat lines now start with the suite's gold-brown name color, the same as the rest of Bizzal's Forever addons. (it was blue).
 - With a controller, B closes the loot window again while one of ZoomPad's windows is open (it used to close ZoomPad's window and leave the loot up).
 - **The addon list's description names the Legion Go too:** made for handheld touchscreens like the Legion Go or Steam Deck (README too).
 - Under the hood: the shared controller files (PadClose.lua, DPad.lua) are now the same in every addon of the suite.
@@ -80,7 +87,7 @@
 
 ## 0.3.0
 
-- The zoom buttons now only appear while a controller is connected (a Steam Deck's own controls count), and go away when you play with mouse and keyboard. The minimap button's icon is grey while they are away. Turn this off in the options, or with `/zoompad always`.
+- The zoom buttons now only appear while a controller is connected (a Steam Deck's own controls count), and go away when you play with mouse and keyboard. The minimap button's icon is gray while they are away. Turn this off in the options, or with `/zoompad always`.
 
 ## 0.2.3
 
@@ -96,7 +103,7 @@
 
 ## 0.2.0
 
-- A minimap button: click it to hide or show the zoom buttons, right-click for the options, drag it round the minimap. Its icon turns grey while the zoom buttons are hidden. `/zoompad button` or the options hide the minimap button itself.
+- A minimap button: click it to hide or show the zoom buttons, right-click for the options, drag it round the minimap. Its icon turns gray while the zoom buttons are hidden. `/zoompad button` or the options hide the minimap button itself.
 
 ## 0.1.0
 
