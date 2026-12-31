@@ -3,7 +3,7 @@
 ## Notes: Big + and - buttons on screen that zoom the camera in and out. Made for handheld touchscreens like the Legion Go or Steam Deck. Type /zoompad.
 ## Author: bizzal70
 ## Category: Bizzal's Forever Toolkit
-## Version: 0.9.0
+## Version: 0.9.1
 ## X-Curse-Project-ID: 1792223
 ## SavedVariables: ZoomPadDB
 ## IconTexture: Interface\Icons\INV_Misc_Spyglass_03
